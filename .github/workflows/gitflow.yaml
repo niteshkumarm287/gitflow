@@ -1,0 +1,34 @@
+name: Gitflow CI/CD
+
+on:
+  push:
+    branches: [main, develpop, 'release/**', 'hotfix/**']
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  test:
+    runs-on: utuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run Automated Tests
+        run: echo "Running unit tests on ${{ github.ref_name }}..."
+
+  deploy-staging:
+    needs: test
+    if: github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to Staging
+        run: echo "Deploying latest develop build to STAGING environment..."
+
+  deploy-production:
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy to Production & Tag
+        run: |
+          VERSION=$(cat VERSION)
+          echo "Deploying $VERSION to PRODUCTION environment..."
